@@ -1,0 +1,235 @@
+"use client";
+
+import { useParams } from "next/navigation";
+import React, { useEffect, useState } from "react";
+import DetailClient from "./DetailClient";
+import { format } from "date-fns";
+import Skeleton from "react-loading-skeleton";
+import axiosInstance from "@/app/common/axiosInstance";
+
+// Types for the API response
+export interface FeedRecord {
+  id: number;
+  session: string;
+  quantity: string;
+  date: string;
+  feedType: string;
+  feedName: string;
+  unit: string;
+  cattleName: string;
+  createdAt: string;
+  updatedAt: string;
+  userId: number;
+}
+
+export interface Animal {
+  image1: string;
+  image2: string;
+  cattleName: string;
+  active: boolean;
+  type: string;
+}
+
+export interface SpecificCattleDetails {
+  animal: Animal;
+  allFeedRecords: FeedRecord[];
+  avgWaterConsumption: string;
+  avgFeedConsumption: string;
+}
+
+export interface ApiResponse {
+  message: string;
+  specificCattleDetials: SpecificCattleDetails;
+}
+
+type RangeType = {
+  startDate: Date | undefined;
+  endDate: Date | undefined;
+  key: string;
+};
+
+const CattleFeedPage = () => {
+  const params = useParams();
+  const { cattleName } = params;
+  const API_URI = process.env.NEXT_PUBLIC_BACKEND_API_URI;
+
+  const [cattleDetails, setCattleDetails] = useState<ApiResponse | null>(null);
+  const [filteredRecords, setFilteredRecords] = useState<FeedRecord[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const [selectedRange, setSelectedRange] = useState<RangeType[]>([
+    {
+      startDate: new Date(),
+      endDate: new Date(),
+      key: "selection",
+    },
+  ]);
+
+  const handleDateRangeChange = (value: RangeType[]) => {
+    setSelectedRange(value);
+  };
+
+  const fetchSpecificCattleDetails = async () => {
+    setLoading(true);
+    setError(null);
+
+    axiosInstance
+      .get(
+        `/api/dashboard/feed-management/specific-cattle-records/${cattleName}`
+      )
+      .then((res) => {
+        setCattleDetails(res.data);
+        setLoading(false);
+      })
+      .catch((err) => {
+        console.error("Error fetching cattle details:", err);
+        setError(
+          err.response?.data?.message || "Failed to fetch cattle details"
+        );
+        setLoading(false);
+      });
+  };
+
+  const fetchDateFilteredRecords = async () => {
+    try {
+      const fromDate = selectedRange[0]?.startDate
+        ? format(selectedRange[0].startDate, "yyyy-MM-dd")
+        : "";
+      const toDate = selectedRange[0]?.endDate
+        ? format(selectedRange[0].endDate, "yyyy-MM-dd")
+        : "";
+
+      const res = await axiosInstance.get(
+        `/api/dashboard/feed-management/date-specific-milk-records/${cattleName}?fromDate=${fromDate}&toDate=${toDate}`
+      );
+
+      setFilteredRecords(res.data.allRecords);
+    } catch (err: any) {
+      console.error("Error fetching date filtered checkups:", err);
+      setError(
+        err.response?.data?.message || "Failed to fetch filtered checkups"
+      );
+    }
+  };
+
+  const fetchAll = async () => {
+    setLoading(true);
+    setError(null);
+    await Promise.all([
+      fetchSpecificCattleDetails(),
+      fetchDateFilteredRecords(),
+    ]);
+    setLoading(false);
+  };
+
+  useEffect(() => {
+    fetchAll();
+  }, [selectedRange]);
+
+if (loading || !cattleDetails) {
+  return (
+    <div className="bg-white rounded-[20px] px-4 sm:px-6 md:px-8 lg:px-10 llg:px-[44px] py-6 sm:py-8 md:py-10 lg:py-12 llg:py-[38px] flex flex-col gap-[49px]">
+      {/* Header Skeleton */}
+      <div className="flex flex-col w-full gap-4 llg:flex-row llg:items-end llg:justify-between">
+        {/* Title + Breadcrumb */}
+        <div className="flex flex-col gap-1 sm:gap-2 w-full max-w-[80%]">
+          <Skeleton height={28} width="60%" />
+          <Skeleton height={20} width="30%" />
+        </div>
+
+        {/* Add Button */}
+        <div className="flex flex-col w-full gap-3 xxs:flex-row xxs:w-auto">
+          <Skeleton height={47} width={200} borderRadius={8} />
+        </div>
+      </div>
+
+      {/* Content Skeleton */}
+      <div className="flex flex-col gap-8 xl:flex-row xl:gap-[60px]">
+        {/* Left Side */}
+        <div className="w-full xl:w-4/12 max-w-full xl:max-w-[418px] flex flex-col gap-[20px]">
+          {/* Image */}
+          <Skeleton height={274} borderRadius={16} />
+
+          {/* Cards */}
+          <div className="grid grid-cols-2 gap-x-[20px] gap-y-[20px] sm:gap-x-[30px]">
+            {[...Array(4)].map((_, i) => (
+              <div key={i} className="h-[146px] rounded-lg bg-[#F6F6F6] px-4 py-5 flex flex-col justify-between">
+                <Skeleton circle height={24} width={24} />
+                <div>
+                  <Skeleton height={20} width="60%" />
+                  <Skeleton height={16} width="40%" />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Right Side */}
+        <div className="w-full h-auto xl:w-8/12">
+          {/* Heading + Date Filter */}
+          <div className="flex flex-col gap-4 llg:flex-row llg:justify-between llg:items-end">
+            <div className="w-full max-w-[60%]">
+              <Skeleton height={24} width="50%" />
+              <Skeleton height={20} width="80%" className="mt-2" />
+            </div>
+            <div className="w-40">
+              <Skeleton height={44} />
+            </div>
+          </div>
+
+          <hr className="my-6" />
+
+          {/* Table Skeleton */}
+          <div className="h-full overflow-auto min-w-[750px] max-h-[600px] space-y-6">
+            {[...Array(3)].map((_, i) => (
+              <div
+                key={i}
+                className="grid grid-cols-1 xs:grid-cols-[2fr_3fr_5fr_1fr] gap-4"
+              >
+                <Skeleton height={20} />
+                <Skeleton height={20} />
+                <Skeleton height={20} />
+                <Skeleton height={20} width={20} />
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+  if (error) {
+    return (
+      <div className="container px-4 py-8 mx-auto">
+        <div className="px-4 py-3 text-red-700 bg-red-100 border border-red-400 rounded">
+          <strong className="font-bold">Error: </strong>
+          <span className="block sm:inline">{error}</span>
+        </div>
+      </div>
+    );
+  }
+
+  if (!cattleDetails) {
+    return (
+      <div className="container px-4 py-8 mx-auto">
+        <div className="text-center text-gray-500">
+          No cattle details found.
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <DetailClient
+      selectedDate={selectedRange}
+      setSelectedDate={handleDateRangeChange}
+      data={cattleDetails}
+      filteredRecords={filteredRecords}
+      refreshData={fetchAll}
+    />
+  );
+};
+
+export default CattleFeedPage;

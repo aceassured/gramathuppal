@@ -1,0 +1,156 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@theme {
+  --breakpoint-xs: 320px;
+  --breakpoint-xxs: 375px;
+  --breakpoint-ssm: 550px;
+  --breakpoint-sm: 640px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1024px;
+  --breakpoint-llg: 1280px;
+  --breakpoint-xl: 1440px;
+  --breakpoint-xll: 1536px;
+  --breakpoint-xlll: 1700px;
+  --breakpoint-xxl: 1920px;
+}
+
+* {
+    margin: 0px;
+    padding: 0px;
+    box-sizing: border-box;
+    font-family: var(--font-inter);
+}
+
+::-webkit-scrollbar {
+    @apply hidden;
+}
+
+/* cattle-management overview page */
+@media screen and (max-width:480px) {
+    .cattle-management-options {
+        flex-direction: column;
+        width: 100% !important;
+    }
+    .cattle-management-options div {
+        width: 100%;
+    }
+}
+
+@media screen and (max-width:1080px) {
+    .cattle-management-options-for-responsive {
+        flex-direction: column !important;
+        align-items: start !important;
+        gap:16px !important;
+    }
+}
+
+/* cattle management detail page */
+
+@media screen and (max-width:1100px) {
+    .cattle-management-head-options {
+        flex-direction: column !important;
+        align-items: start !important;
+    }
+}
+
+/* four filter options responsiveness */
+@media screen and (max-width:430px) {
+    .four-filter-options {
+        display: flex !important;
+        flex-direction: column;
+        width: 100% !important;
+    }
+}
+
+
+/* milk-production-overview page */
+@media screen and (max-width:1300px) {
+    .milk-production-options {
+        flex-direction: column;
+        width: 100% !important;
+    }
+    .milk-production-options div {
+        width: 100%;
+    }
+}
+
+@media screen and (max-width:1150px) {
+    .feed-and-calf-options {
+        flex-direction: column;
+        gap: 5px;
+        align-items: start;
+    }
+}
+
+@media screen and (max-width:1250px) {
+    .milk-history-options {
+        flex-direction: column;
+        gap: 5px;
+        align-items: start;
+    }
+}
+
+/* Scroll bar in primary color */
+
+.scrollbar-enabled {
+    scrollbar-width:4px;
+      padding-right: 8px; /* Prevents scrollbar from overlapping content */
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
+.scrollbar-enabled::-webkit-scrollbar {
+    display: block;
+    width: 8px;
+}
+
+.scrollbar-enabled::-webkit-scrollbar-thumb {
+    background-color: #39823E !important;
+    border-radius:9px;
+    border: 2px solid transparent; /* Creates spacing around thumb */
+
+}
+.scrollbar-enabled::-webkit-scrollbar-track {
+    background: #D9D9D9;
+    border-radius: 9px;
+     margin-top: 8px;
+  margin-bottom: 8px;
+    
+} 
+
+/* Hide number input arrows for Chrome, Safari, Edge */
+.no-spinner::-webkit-inner-spin-button,
+.no-spinner::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* Hide number input arrows for Firefox */
+.no-spinner[type="number"] {
+  -moz-appearance: textfield;
+}
+
+/* Vaccination history options */
+@media screen and (max-width:1350px) {
+    .vaccination-history-options {
+        flex-direction: column;
+        gap: 5px;
+        align-items: start;
+    }
+}
+
+@media screen and (max-width:370px) {
+    .add-new-cattle-navigation-slide-bar {
+        width: 240px;
+    }
+}
+
+/* Login in page right section image */
+
+@media screen and (max-width:900px) {
+    .login-image {
+        display: none !important;
+    }    
+}
